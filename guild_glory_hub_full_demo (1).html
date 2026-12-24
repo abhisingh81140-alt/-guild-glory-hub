@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Guild Glory Hub — 4 Player Team Finder</title>
+<style>
+:root{color-scheme:dark;--bg:#09111e;--panel:#121e30;--panel2:#17263b;--line:#2b3b54;--muted:#a9b8ce;--gold:#ffc65c;--cyan:#64d9e8;--green:#72e0b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#263f60 0%,#0b1525 45%,var(--bg) 80%);color:#f5f7fb;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:20px 15px 50px}.top{display:flex;align-items:center;gap:13px;margin:10px 0 22px}.logo{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#ffe08a,#ff8c3d);color:#172033;font-weight:1000;font-size:21px;box-shadow:0 8px 28px #ffad4440}
+h1{font-size:clamp(25px,6vw,35px);margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin-top:3px}.panel{background:linear-gradient(160deg,#17263b,#101a2a);border:1px solid var(--line);border-radius:19px;padding:18px;margin:14px 0;box-shadow:0 14px 34px #0003}
+.hero{padding:20px;background:linear-gradient(120deg,#203954,#17253a 60%,#342c26)}.hero h2{margin:0 0 7px;font-size:22px}.hero p{margin:0;color:#d2deed;line-height:1.55;font-size:14px}
+h2{font-size:20px;margin:0 0 12px}h3{margin:0 0 9px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px;line-height:1.55;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,select{width:100%;padding:13px 14px;border:1px solid #40536d;border-radius:11px;background:#0b1524;color:#fff;font-size:16px;outline:none}input:focus,select:focus{border-color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}button{border:0;border-radius:11px;padding:13px 16px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(100deg,#ffdb7c,#ff9b4a);color:#172033}button.secondary{background:#253852;border:1px solid #435976;color:#f4f7fb}button:disabled{opacity:.45;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}.slot{background:#0c1727;border:1px dashed #425570;border-radius:13px;padding:13px;min-height:88px}.slot.filled{border-style:solid;border-color:#397c75;background:#102a30}.slothead{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}.slotname{margin-top:9px;font-size:14px}.slotuid{font-size:11px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.pill{font-size:10px;border-radius:20px;padding:4px 7px;background:#2a3b53;color:#d6e5f8;white-space:nowrap}.filled .pill{background:#174d43;color:#b8f5df}
+.notice{display:none;margin-top:12px;padding:12px;border-radius:11px;background:#12352f;color:#b9f5dc;font-size:13px;line-height:1.5}.notice.error{background:#40252a;color:#ffd0d0}.list{display:grid;gap:9px}.player{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d1929;border:1px solid #2c3d55;border-radius:12px;padding:12px}.player strong{font-size:14px}.player small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.player button{padding:9px 12px;font-size:12px}.empty{text-align:center;padding:17px 8px;color:var(--muted);font-size:13px}.foot{text-align:center;color:#8292a8;font-size:11px;padding:16px 8px}
+@media(max-width:520px){.grid,.slots{grid-template-columns:1fr 1fr}.panel{padding:15px}.slot{padding:11px}.btns button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="logo">GGH</div><div><h1>Guild Glory Hub</h1><div class="sub">FREE FIRE INDIA · COMMUNITY TEAM FINDER</div></div></header>
+
+<section class="panel hero">
+<h2>अपनी 4-player टीम बनाइए ⚡</h2>
+<p>अपनी UID से टीम शुरू करें। इस डेमो में उपलब्ध खिलाड़ी सूची से खाली स्लॉट अपने-आप भर सकते हैं। गेम के अंदर Invite आपको खुद भेजना होगा।</p>
+</section>
+
+<section class="panel">
+<h2>1. अपनी Player जानकारी</h2>
+<form id="createForm">
+<div class="grid">
+<div><label for="name">गेम में आपका नाम</label><input id="name" maxlength="24" placeholder="जैसे HERO" required></div>
+<div><label for="uid">आपकी UID</label><input id="uid" inputmode="numeric" maxlength="20" placeholder="केवल नंबर" pattern="[0-9]{5,20}" required></div>
+</div>
+<label for="msg">टीम मैसेज (वैकल्पिक)</label><input id="msg" maxlength="70" placeholder="जैसे: Glory match के लिए टीम चाहिए">
+<div class="btns"><button type="submit">मेरी टीम बनाएं</button><button class="secondary" type="button" id="clearBtn">रीसेट</button></div>
+<div id="formNotice" class="notice" role="status"></div>
+</form>
+<p class="small">केवल गेम नाम और UID डालें। पासवर्ड, OTP, Facebook/Google लॉगिन या पेमेंट डिटेल कभी न दें।</p>
+</section>
+
+<section class="panel">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><h2 style="margin:0">2. आपकी टीम · 4 स्लॉट</h2><span class="pill" id="count">0/4 खिलाड़ी</span></div>
+<div class="slots" id="slots">
+<div class="slot"><div class="slothead"><span>खिलाड़ी 1 · आप</span><span class="pill">खाली</span></div><div class="slotname muted">अभी टीम नहीं बनी</div></div>
+<div class="slot"><div class="slothead"><span>खिलाड़ी 2</span><span class="pill">खाली</span></div><div class="slotname muted">खाली स्लॉट</div></div>
+<div class="slot"><div class="slothead"><span>खिलाड़ी 3</span><span class="pill">खाली</span></div><div class="slotname muted">खाली स्लॉट</div></div>
+<div class="slot"><div class="slothead"><span>खिलाड़ी 4</span><span class="pill">खाली</span></div><div class="slotname muted">खाली स्लॉट</div></div>
+</div>
+<div class="btns"><button id="autoBtn" disabled>खाली स्लॉट ऑटो-भरें</button><button class="secondary" id="leaveBtn" disabled>टीम खाली करें</button></div>
+<div id="teamNotice" class="notice" role="status"></div>
+<p class="small">ऑटो-भरना इस ब्राउज़र में उपलब्ध कम्युनिटी डेमो खिलाड़ियों को स्लॉट में रखता है; यह Free Fire में अपने-आप खिलाड़ी या बॉट नहीं भेजता।</p>
+</section>
+
+<section class="panel">
+<h2>3. उपलब्ध खिलाड़ी</h2>
+<p class="small">डेमो में आप परीक्षण के लिए कुछ उदाहरण खिलाड़ी जोड़ सकते हैं। असली सार्वजनिक खिलाड़ी सूची के लिए ऑनलाइन सर्वर और डेटाबेस जोड़ना जरूरी है।</p>
+<div class="grid">
+<div><label for="sampleName">खिलाड़ी का गेम नाम</label><input id="sampleName" maxlength="24" placeholder="गेम नाम"></div>
+<div><label for="sampleUid">खिलाड़ी की UID</label><input id="sampleUid" inputmode="numeric" maxlength="20" placeholder="UID नंबर"></div>
+</div>
+<div class="btns"><button id="addPlayer">खिलाड़ी सूची में जोड़ें</button></div>
+<div id="playerNotice" class="notice" role="status"></div>
+<div class="list" id="playerList" style="margin-top:13px"><div class="empty">अभी कोई उपलब्ध खिलाड़ी नहीं।</div></div>
+</section>
+
+<section class="panel">
+<h3>अकाउंट सुरक्षा और जरूरी जानकारी</h3>
+<ul class="small" style="padding-left:19px;line-height:1.8;margin-bottom:0">
+<li>यह अनऑफिशियल fan-made demo है; Garena से जुड़ा नहीं है।</li>
+<li>कोई बॉट, स्क्रिप्ट, गेम ऑटोमेशन या अकाउंट लॉगिन नहीं है।</li>
+<li>अनधिकृत टूल से बचें; किसी वेबसाइट से बैन-फ्री होने की गारंटी नहीं मिलती।</li>
+<li>UID सार्वजनिक करने से पहले सावधानी रखें और अनजान खिलाड़ियों से सतर्क रहें।</li>
+<li>टीम के खिलाड़ियों को गेम के आधिकारिक Invite फीचर से जोड़ें।</li>
+</ul>
+</section>
+<footer class="foot">Guild Glory Hub · Local demo only · Not affiliated with Garena or Free Fire</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let owner=null, roster=[], available=[];
+const samples=[
+ {name:'ShadowX',uid:'1002345678'},
+ {name:'RDX_King',uid:'1003456789'},
+ {name:'NinjaOP',uid:'1004567890'},
+ {name:'FireBoy',uid:'1005678901'}
+];
+function note(id,text,error=false){const el=$(id);el.textContent=text;el.className='notice'+(error?' error':'');el.style.display='block'}
+function render(){
+ const slots=$('slots');slots.innerHTML='';
+ const members=owner?[owner,...roster]:[];
+ for(let i=0;i<4;i++){
+  const p=members[i],div=document.createElement('div');div.className='slot'+(p?' filled':'');
+  const head=document.createElement('div');head.className='slothead';
+  const title=document.createElement('span');title.textContent=i===0?'खिलाड़ी 1 · आप':`खिलाड़ी ${i+1}`;
+  const badge=document.createElement('span');badge.className='pill';badge.textContent=p?'जुड़ा हुआ':'खाली';
+  head.append(title,badge);
+  const name=document.createElement('div');name.className='slotname';name.textContent=p?p.name:'खाली स्लॉट';
+  const uid=document.createElement('div');uid.className='slotuid';uid.textContent=p?'UID: '+p.uid:'खिलाड़ी का इंतज़ार';
+  div.append(head,name,uid);slots.append(div);
+ }
+ $('count').textContent=members.length+'/4 खिलाड़ी';
+ $('autoBtn').disabled=!owner||members.length>=4;
+ $('leaveBtn').disabled=!owner;
+ renderPlayers();
+}
+function renderPlayers(){
+ const list=$('playerList');list.innerHTML='';
+ if(!available.length){list.innerHTML='<div class="empty">अभी कोई उपलब्ध खिलाड़ी नहीं।</div>';return}
+ available.forEach((p,i)=>{
+  const row=document.createElement('div');row.className='player';
+  const info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');
+  strong.textContent=p.name;small.textContent='UID: '+p.uid;info.append(strong,small);
+  const btn=document.createElement('button');btn.className='secondary';btn.textContent='टीम में जोड़ें';btn.disabled=!owner||roster.length>=3;
+  btn.addEventListener('click',()=>join(i));row.append(info,btn);list.append(row);
+ });
+}
+function join(i){
+ if(!owner){note('teamNotice','पहले अपनी टीम बनाएं।',true);return}
+ if(roster.length>=3){note('teamNotice','आपकी टीम के चारों स्लॉट भर चुके हैं।',true);return}
+ const p=available.splice(i,1)[0];
+ if([owner,...roster].some(x=>x.uid===p.uid)){note('teamNotice','यह UID पहले से टीम में है।',true);render();return}
+ roster.push(p);note('teamNotice',p.name+' आपकी टीम में जुड़ गया। अब गेम में Invite भेजें।');render();
+}
+$('createForm').addEventListener('submit',e=>{
+ e.preventDefault();const name=$('name').value.trim(),uid=$('uid').value.trim();
+ if(!/^[0-9]{5,20}$/.test(uid)){note('formNotice','UID 5 से 20 अंकों की होनी चाहिए।',true);return}
+ owner={name,uid};roster=[];note('formNotice','आपकी टीम बन गई! अब उपलब्ध खिलाड़ियों को जोड़ें या ऑटो-भरें।');render();
+});
+$('autoBtn').addEventListener('click',()=>{
+ if(!owner)return;let added=0;
+ while(roster.length<3&&available.length){const p=available.shift();if(![owner,...roster].some(x=>x.uid===p.uid)){roster.push(p);added++}}
+ note('teamNotice',added?added+' उपलब्ध डेमो खिलाड़ी स्लॉट में जोड़े गए। गेम में Invite खुद भेजें।':'कोई और उपलब्ध खिलाड़ी नहीं हैं।',!added);render();
+});
+$('leaveBtn').addEventListener('click',()=>{owner=null;roster=[];note('teamNotice','टीम खाली कर दी गई।');render()});
+$('clearBtn').addEventListener('click',()=>{owner=null;roster=[];render();$('formNotice').style.display='none';$('teamNotice').style.display='none'});
+$('addPlayer').addEventListener('click',()=>{
+ const name=$('sampleName').value.trim(),uid=$('sampleUid').value.trim();
+ if(!name||!/^[0-9]{5,20}$/.test(uid)){note('playerNotice','गेम नाम भरें और 5 से 20 अंकों की UID डालें।',true);return}
+ if([owner,...roster,...available].filter(Boolean).some(p=>p.uid===uid)){note('playerNotice','यह UID पहले से सूची में है।',true);return}
+ available.push({name,uid});$('sampleName').value='';$('sampleUid').value='';note('playerNotice','खिलाड़ी डेमो सूची में जुड़ गया।');render();
+});
+available=samples.slice();render();
+</script>
+</body>
+</html>
